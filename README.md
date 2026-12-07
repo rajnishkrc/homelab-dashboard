@@ -15,6 +15,9 @@ Turn an old laptop into a silent, low-power, 24/7 **Ubuntu Server HomeLab** with
 ### Root SSD & Docker Disk Usage Analyzer
 ![Disk Usage](screenshots/disk-usage.png)
 
+### AdGuard Home Network-Wide DNS Sinkhole
+![AdGuard Home Dashboard](screenshots/adguard-dashboard.png)
+
 ---
 
 ## Features

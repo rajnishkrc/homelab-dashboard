@@ -1,0 +1,25 @@
+services:
+  adguardhome:
+    image: adguard/adguardhome:latest
+    container_name: adguard_sinkhole
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./adguard/work:/opt/adguardhome/work
+      - ./adguard/conf:/opt/adguardhome/conf
+
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale_tunnel
+    hostname: homelab
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    environment:
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=false
+    volumes:
+      - ./tailscale/state:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun

@@ -1,0 +1,9 @@
+[HomeStorage]
+   comment = External USB Network Storage
+   path = /mnt/pibox
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = __USER__
+   create mask = 0664
+   directory mask = 0775

@@ -1,6 +1,6 @@
 # Ubuntu Laptop HomeLab & Custom Cockpit Dashboard
 
-Turn an old laptop into a silent, low-power, 24/7 **Ubuntu Server HomeLab** with a custom dark-mode **Cockpit Web Dashboard**, network-wide **AdGuard Home** DNS ad-blocking, **Samba** external USB storage sharing, **Policy-Based VPN routing** for specific LAN devices (like a Smart TV), and a lightweight **Jupyter Notebook** environment.
+Turn an old laptop into a silent, low-power, 24/7 **Ubuntu Server HomeLab** featuring network-wide **AdGuard Home** DNS ad-blocking, **Samba** external USB network storage, **Policy-Based VPN routing** for specific LAN devices (such as a Smart TV), a lightweight **Jupyter Notebook** environment, and a custom dark-mode **Cockpit Web Dashboard**.
 
 ---
 
@@ -9,46 +9,39 @@ Turn an old laptop into a silent, low-power, 24/7 **Ubuntu Server HomeLab** with
 ### Home Lab Control Center
 ![Home Lab Control](screenshots/homelab-control.png)
 
+### AdGuard Home Network-Wide DNS Sinkhole
+![AdGuard Home Dashboard](screenshots/adguard-dashboard.png)
+
 ### Laptop Battery & Health Monitor
 ![Battery Status](screenshots/battery-status.png)
 
 ### Root SSD & Docker Disk Usage Analyzer
 ![Disk Usage](screenshots/disk-usage.png)
 
-### AdGuard Home Network-Wide DNS Sinkhole
-![AdGuard Home Dashboard](screenshots/adguard-dashboard.png)
+---
+
+## Architecture Overview
+
+| Component | Port / Path | Purpose |
+| :--- | :--- | :--- |
+| **Cockpit + Custom Plugins** | `https://<server-ip>:9090` | Web dashboard for VPN switching, thermals, service controls, battery health, disk usage, and USB safe-eject. |
+| **AdGuard Home (Docker)** | `http://<server-ip>:80` (`:3000` setup) | Network-wide DNS sinkhole blocking ads and trackers across all Wi-Fi devices. |
+| **Samba (`smbd`)** | `\\<server-ip>\HomeStorage` | SMB file sharing for external USB drives mounted under `/mnt/pibox`. |
+| **Policy-Based OpenVPN** | `openvpn-client@tv` | Routes traffic from a designated LAN IP (e.g., Smart TV at `.60`) through an OpenVPN tunnel while keeping the rest of the house on local broadband. |
+| **Jupyter Notebook (`venv`)** | `http://<server-ip>:8888` | On-demand Python notebook server (`systemd` service) and VS Code Remote-SSH kernel. |
+| **Tailscale (Docker)** | `tailscale_tunnel` | Zero-port-forward encrypted WireGuard mesh for remote access to storage and Cockpit away from home. |
 
 ---
 
-## Features
-- **Custom Cockpit UI Plugins (CSP-Compliant Dark Mode):**
-  - **Home Lab Tab:** One-click VPN gateway toggle, live CPU/system temperatures (`lm-sensors`), Start/Stop/Restart controls for Docker & `systemd` services, and USB external storage monitor with **Safe Eject**.
-  - **Battery Tab:** Real-time charge percentage, AC/discharging badge, battery wear health, and energy metrics via `upower`.
-  - **Disk Usage Tab:** Root SSD footprint, top space-consuming directories with proportional bars, one-click VS Code Server cache cleaner, and `docker system df` breakdown.
-- **Lightweight Jupyter Notebook Environment:** Isolated Python `venv` with `ipykernel` and classic web UI (`systemd` service controlled from Cockpit) without heavy multi-GB Docker images.
-- **24/7 Laptop Server Hardening:** Lid-close sleep/suspend prevention and static LAN IP configuration.
+## Part 1: Fresh Ubuntu Server Installation
 
----
-
-## Part 1: Fresh Ubuntu Server Installation Guide
-
-If you are repurposing an old laptop from scratch:
-
-1. **Download Ubuntu Server LTS:**
-   - Download the latest **Ubuntu Server 24.04 LTS (64-bit AMD64)** ISO from [https://ubuntu.com](https://ubuntu.com).
-   - *(Choose **Ubuntu Server** rather than Ubuntu Desktop to save RAM and CPU).*
-2. **Create a Bootable USB Drive:**
-   - Flash the ISO to a USB stick using **Rufus** (Windows) or **BalenaEtcher** (macOS/Linux).
-3. **BIOS / Boot Settings on the Laptop:**
-   - Boot from the USB drive (`F9`/`F10`/`F12` depending on laptop brand).
-   - Enable **Virtualization Technology (VT-x / AMD-V)** and **Wake on AC / Power Restore** in BIOS if available.
-4. **OS Installer Choices:**
-   - **Network:** Connect via **Ethernet cable** for reliable 24/7 speed and assign a **Static IPv4 address** (e.g., `192.168.0.50/24`, Gateway `192.168.0.1`).
-   - **Storage:** Use the entire internal SSD with default LVM layout.
-   - **SSH Setup:** Check **[X] Install OpenSSH server** so you can manage the laptop headless from your main PC.
-   - **Featured Server Snaps:** Leave unchecked (we install Docker and Cockpit cleanly via `apt`).
-5. **Prevent Sleep When Closing the Laptop Lid:**
-   After first boot via SSH (`ssh <user>@192.168.0.50`), run:
+1. **Download Ubuntu Server LTS:** Grab **Ubuntu Server 24.04 LTS (64-bit AMD64)** from [https://ubuntu.com](https://ubuntu.com) and flash it to a USB drive with **Rufus** or **BalenaEtcher**.
+2. **BIOS Setup:** Enable **Virtualization Technology (VT-x / AMD-V)** and **Wake on AC / Power Restore**.
+3. **OS Installer Choices:**
+   - **Network:** Connect via **Ethernet** and assign a **Static IPv4 address** (e.g., `192.168.0.50/24`, Gateway `192.168.0.1`).
+   - **SSH Setup:** Check **[X] Install OpenSSH server**.
+   - **Featured Server Snaps:** Leave unchecked.
+4. **Disable Laptop Lid-Close Sleep & Suspend:**
    ```bash
    sudo mkdir -p /etc/systemd/logind.conf.d
    printf "[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitchDocked=ignore\nIdleAction=ignore\n" | sudo tee /etc/systemd/logind.conf.d/00-no-sleep.conf
@@ -58,32 +51,41 @@ If you are repurposing an old laptop from scratch:
 
 ---
 
-## Part 2: Quick Install (Cockpit Plugins & Jupyter Setup)
+## Part 2: Automated Stack Installation
 
-Clone this repository onto your Ubuntu server and run the installer script:
+Clone this repository and run `./install.sh` to install **Cockpit**, **AdGuard Home**, **Tailscale**, **Samba**, **Jupyter Notebook**, and all custom dark-mode plugins:
 
 ```bash
-git clone https://github.com/rajnishkrc/homelab-dashboard.git
+git clone https://github.com<your-username>/homelab-dashboard.git
 cd homelab-dashboard
 ./install.sh
 ```
 
-### Accessing Your Dashboard & Tools
-- **Cockpit Web UI:** `https://<server-ip>:9090` *(check "Reuse my password for privileged tasks" on login so Start/Stop/Eject buttons work with one click)*.
-- **Jupyter Notebook (Browser):** Start **Jupyter Notebook** from the **Home Lab** tab in Cockpit, then open `http://<server-ip>:8888/?token=homelab` *(change the default token in `/etc/systemd/system/jupyter-notebook.service`)*.
-- **Jupyter in VS Code:** Connect via **VS Code Remote-SSH**, open any `.ipynb` file, and select `~/jupyter-env/bin/python` as your kernel.
-- **Static Local Web Hosting:** Place HTML/CSS/JS files in `~/homelab-dashboard/www` and run:
-  ```bash
-  docker run -d --name local_web --restart unless-stopped -p 8080:80 -v "\$PWD/www:/usr/share/nginx/html:ro" nginx:alpine
-  ```
+### Post-Install Configuration
+1. **Complete AdGuard Home Setup:**
+   - Open `http://<server-ip>:3000` in your browser.
+   - Set **Admin Web Interface** to port `80` and **DNS Server** to port `53`.
+   - Under **Filters > DNS blocklists**, enable **OISD Blocklist Big** and **HaGeZi's Multi NORMAL**.
+2. **Configure Your Router DNS:**
+   - Set **Primary DNS** to `<server-ip>` (`192.168.0.50`) and **Secondary DNS** to `1.1.1.1` (zero-downtime internet failover if the server reboots).
+   - Disable **IPv6 DNS / RDNSS** on the router so devices do not bypass AdGuard over IPv6.
+3. **Set Your Samba Network Drive Password:**
+   ```bash
+   sudo smbpasswd -a \$USER
+   ```
+   - Connect from Windows File Explorer using `\\<server-ip>\HomeStorage`.
+   - Add persistent USB drive UUIDs to `/etc/fstab` using `nofail,x-systemd.device-timeout=5` so the server always boots cleanly even if the USB dock is powered off.
+4. **Optional: Policy-Based OpenVPN Routing (e.g., for a Smart TV):**
+   - Place your `.ovpn` client config at `/etc/openvpn/client/tv.conf` with `route-nopull` enabled so only traffic from your TV's static IP (`192.168.0.60`) routes through `tun0` via an `ip rule` policy table—controlled directly from the **Home Lab** Cockpit tab.
 
 ---
 
-## Part 3: Customization
+## Part 3: Daily Usage & Maintenance
 
-- **Edit Monitored Services (`cockpit/homelab/homelab.js`):** Update the `targets` array in `/usr/local/share/cockpit/homelab/homelab.js` to match your own Docker containers (`type: "docker"`) or system services (`type: "systemd"`).
-- **External USB Storage Mount Path:** The **Safe Eject** card monitors mount points under `/mnt/pibox` by default—update `grep '/mnt/pibox'` in `homelab.js` if you mount external drives under `/mnt/storage` or `/media`.
-- **Adding Python Libraries:**
+- **Cockpit Web UI:** `https://<server-ip>:9090` *(check "Reuse my password for privileged tasks" on login)*.
+- **Jupyter Notebook (Browser):** Click **Start** on the **Jupyter Notebook** card in Cockpit, then open `http://<server-ip>:8888/?token=homelab` *(update the default token in `/etc/systemd/system/jupyter-notebook.service`)*.
+- **Jupyter in VS Code:** Open any `.ipynb` file over **VS Code Remote-SSH** and select `~/jupyter-env/bin/python` as the kernel.
+- **Install or Upgrade Python Libraries:**
   ```bash
   ~/jupyter-env/bin/pip install --upgrade pandas numpy matplotlib requests
   ```

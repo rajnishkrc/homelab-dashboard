@@ -56,7 +56,7 @@ Turn an old laptop into a silent, low-power, 24/7 **Ubuntu Server HomeLab** feat
 Clone this repository and run `./install.sh` to install **Cockpit**, **AdGuard Home**, **Tailscale**, **Samba**, **Jupyter Notebook**, and all custom dark-mode plugins:
 
 ```bash
-git clone https://github.com<your-username>/homelab-dashboard.git
+git clone https://github.com/rajnishkrc/homelab-dashboard.git
 cd homelab-dashboard
 ./install.sh
 ```

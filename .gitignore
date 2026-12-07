@@ -1,0 +1,6 @@
+*.ovpn
+*.env
+*.pem
+*.key
+__pycache__/
+.vscode/

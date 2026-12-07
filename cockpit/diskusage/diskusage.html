@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Disk Usage</title>
+  <link rel="stylesheet" href="diskusage.css">
+  <script src="../base1/cockpit.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <h2>Root SSD &amp; VS Code Server Footprint</h2>
+        <div class="btn-group">
+          <button class="danger" id="clean-vscode-btn">Clean Old VS Code Cache</button>
+          <button id="refresh-btn">Refresh</button>
+        </div>
+      </div>
+      <div class="ssd-bar-bg"><div class="ssd-bar-fill" id="ssd-bar" style="width: 0%"></div></div>
+      <div class="grid">
+        <div class="stat-box"><div class="stat-label">SSD Used / Total</div><div class="stat-val" id="ssd-used">--</div></div>
+        <div class="stat-box"><div class="stat-label">Free Space Left</div><div class="stat-val" id="ssd-free">--</div></div>
+        <div class="stat-box"><div class="stat-label">VS Code Server</div><div class="stat-val" id="vscode-size">--</div></div>
+        <div class="stat-box"><div class="stat-label">SSD Usage</div><div class="stat-val" id="ssd-pct">--</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="header"><h2>Top 12 Space-Consuming Directories</h2></div>
+      <table>
+        <thead><tr><th>Size</th><th>Directory Path</th><th>Relative Share</th></tr></thead>
+        <tbody id="dir-rows"><tr><td colspan="3">Scanning directories...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="header"><h2>Docker Images &amp; Volumes Breakdown</h2></div>
+      <pre id="docker-df">Loading Docker footprint...</pre>
+    </div>
+  </div>
+  <script src="diskusage.js"></script>
+</body>
+</html>

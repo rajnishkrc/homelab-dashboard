@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Home Lab Control</title>
+  <link rel="stylesheet" href="homelab.css">
+  <script src="../base1/cockpit.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="top-row">
+      <!-- LG TV VPN Card -->
+      <div class="card">
+        <div class="header">
+          <h2>LG TV VPN Gateway (192.168.0.60)</h2>
+          <button class="sm" id="refresh-all">Refresh</button>
+        </div>
+        <div class="vpn-hero">
+          <div>
+            <span class="badge badge-off" id="vpn-badge">Checking...</span>
+            <div class="subtext" id="vpn-desc">Checking tunnel status...</div>
+          </div>
+          <div class="btn-group">
+            <button class="success" id="vpn-on-btn">Turn ON</button>
+            <button class="danger" id="vpn-off-btn">Turn OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thermals Card -->
+      <div class="card">
+        <div class="header"><h2>Hardware Thermals</h2></div>
+        <div class="grid" id="temp-grid">
+          <div class="stat-box"><div class="stat-label">CPU Package</div><div class="stat-val" id="cpu-temp">-- °C</div></div>
+          <div class="stat-box"><div class="stat-label">NVMe SSD</div><div class="stat-val" id="ssd-temp">-- °C</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Docker & Samba Health -->
+    <div class="card">
+      <div class="header"><h2>Core Services &amp; Containers</h2></div>
+      <div class="service-list" id="services-grid">Loading services...</div>
+    </div>
+
+    <!-- PiBOX Drives & Safe Eject -->
+    <div class="card">
+      <div class="header">
+        <h2>PiBOX External USB Storage</h2>
+        <button class="danger" id="eject-btn">Safe Eject All Drives</button>
+      </div>
+      <table>
+        <thead><tr><th>Mount Point</th><th>Used / Total</th><th>Free Space</th><th>Usage</th></tr></thead>
+        <tbody id="pibox-rows"><tr><td colspan="4">Scanning USB storage...</td></tr></tbody>
+      </table>
+      <div class="msg" id="pibox-msg"></div>
+    </div>
+  </div>
+  <script src="homelab.js"></script>
+</body>
+</html>

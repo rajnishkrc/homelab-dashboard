@@ -1,0 +1,9 @@
+{
+  "version": 0,
+  "menu": {
+    "homelab": {
+      "label": "Home Lab",
+      "order": 14
+    }
+  }
+}

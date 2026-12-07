@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Battery Status</title>
+  <link rel="stylesheet" href="battery.css">
+  <script src="../base1/cockpit.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <h2>HP ProBook Battery Status</h2>
+        <div class="actions">
+          <span class="updated" id="updated">Updating...</span>
+          <button id="refresh-btn">Refresh</button>
+        </div>
+      </div>
+      <div class="hero">
+        <div class="big-pct" id="pct">--%</div>
+        <span class="badge badge-full" id="state-badge">Checking...</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="bar" style="width: 0%"></div></div>
+      <div class="grid">
+        <div class="stat-box"><div class="stat-label">Battery Health</div><div class="stat-val" id="health">--</div></div>
+        <div class="stat-box"><div class="stat-label">Current Energy</div><div class="stat-val" id="energy">--</div></div>
+        <div class="stat-box"><div class="stat-label">Design Capacity</div><div class="stat-val" id="design">--</div></div>
+        <div class="stat-box"><div class="stat-label">Time Estimate</div><div class="stat-val" id="time">--</div></div>
+      </div>
+    </div>
+  </div>
+  <script src="battery.js"></script>
+</body>
+</html>
